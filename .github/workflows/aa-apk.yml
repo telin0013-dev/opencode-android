@@ -33,8 +33,13 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Use a fixed debug key so updates install over the last build
-        run: mkdir -p ~/.android && cp aa/debug.keystore ~/.android/debug.keystore
+      - name: Use the fixed debug key from secrets when present
+        env:
+          AA_DEBUG_KEYSTORE: ${{ secrets.AA_DEBUG_KEYSTORE }}
+        run: |
+          if [ -n "$AA_DEBUG_KEYSTORE" ]; then
+            mkdir -p ~/.android && echo "$AA_DEBUG_KEYSTORE" | base64 -d > ~/.android/debug.keystore
+          fi
 
       - name: Build the debug APK
         run: ./gradlew :app:assembleDebug --stacktrace
